@@ -2,6 +2,14 @@
   command = "npm run build"
   publish = "dist"
 
+# A politica de privacidade e uma pagina estatica, nao faz parte do SPA.
+# Precisa vir ANTES do catch-all: no Netlify vale a primeira regra que casa,
+# e o catch-all abaixo mandaria /privacidade para o index.html do app.
+[[redirects]]
+  from = "/privacidade"
+  to = "/privacidade.html"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
