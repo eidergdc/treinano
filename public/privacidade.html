@@ -17,8 +17,6 @@
     --papel-alto:   #ffffff;
     --linha:        #e2ded8;
     --destaque:     #c4421a;
-    --aviso-fundo:  #fdf3e7;
-    --aviso-linha:  #e8b27a;
     --display: "Newsreader", Georgia, "Times New Roman", serif;
     --corpo: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     color-scheme: light;
@@ -32,8 +30,6 @@
       --papel-alto:  #1d2025;
       --linha:       #2e3238;
       --destaque:    #ff7a4d;
-      --aviso-fundo: #2a2119;
-      --aviso-linha: #6b4a2a;
       color-scheme: dark;
     }
   }
@@ -45,8 +41,6 @@
     --papel-alto:  #1d2025;
     --linha:       #2e3238;
     --destaque:    #ff7a4d;
-    --aviso-fundo: #2a2119;
-    --aviso-linha: #6b4a2a;
     color-scheme: dark;
   }
 
@@ -196,11 +190,8 @@
     white-space: nowrap;
   }
 
-  .pendente {
-    background: var(--aviso-fundo);
-    border: 1px dashed var(--aviso-linha);
-    border-radius: 3px;
-    padding: 2px 8px;
+  .contato {
+    font-size: 1.05rem;
     font-weight: 600;
   }
 
@@ -361,7 +352,9 @@
 
   <section id="contato">
     <h2><span class="num">12</span> Contato</h2>
-    <p>Dúvidas sobre privacidade, pedidos de cópia ou de exclusão de dados: <span class="pendente">preencher o e-mail de contato</span></p>
+    <p>Dúvidas sobre privacidade, pedidos de cópia dos seus dados ou de exclusão da conta:</p>
+    <p class="contato"><a href="mailto:contato@tropicaltech.solutions">contato@tropicaltech.solutions</a></p>
+    <p>Respondemos em até 30 dias, o prazo previsto pela LGPD.</p>
   </section>
 
   <footer>
