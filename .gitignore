@@ -1,0 +1,23 @@
+# Dependências e saídas de build — nunca versionadas.
+node_modules/
+dist/
+build/
+
+# Projetos nativos que o Capacitor gera a partir do app React. São
+# recriados por `npx cap add`, e o app nativo de verdade agora é o
+# Flutter em treinano_app/, cujo ios/ e android/ ESTES padrões não
+# alcançam: a barra inicial prende a regra à raiz do repositório.
+/ios/
+/android/
+
+# Ferramentas e sistema.
+.DS_Store
+.history/
+.dart_tool/
+.vscode/
+.idea/
+
+# Variáveis de ambiente e credenciais.
+.env
+.env.*
+!.env.example
