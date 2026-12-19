@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mesmas cores do tema do app (lib/core/theme). O fundo da abertura
+         precisa bater com o fundo do Flutter, senao o app pisca claro antes
+         de desenhar o primeiro quadro. -->
+    <color name="treinano_background">#121212</color>
+    <color name="treinano_orange">#FF4500</color>
+</resources>

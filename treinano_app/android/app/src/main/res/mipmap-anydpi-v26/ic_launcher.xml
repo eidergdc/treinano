@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icone adaptativo (Android 8+). Sem ele o launcher embrulha o PNG
+     quadrado numa moldura branca, que destoa do icone do iPhone.
+     O <monochrome> atende os icones tematicos do Android 13+. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/treinano_orange" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+</adaptive-icon>

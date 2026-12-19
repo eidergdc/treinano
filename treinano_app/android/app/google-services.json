@@ -1,0 +1,82 @@
+{
+  "project_info": {
+    "project_number": "805170449396",
+    "project_id": "treinano",
+    "storage_bucket": "treinano.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:805170449396:android:1471dd8e1f6b62eae2c7a1",
+        "android_client_info": {
+          "package_name": "com.eidergdc.treinano"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "805170449396-de1lag14e5n78vbn99taoe2rjst97a55.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDwlDY8_uFrwiDCLNPJN7v0cbGf8Koc2ns"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "805170449396-de1lag14e5n78vbn99taoe2rjst97a55.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "805170449396-de874b26a0pmrt3s9v5prl3tqbptvd5t.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.treinano.app"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:805170449396:android:9798fbcbbe43420be2c7a1",
+        "android_client_info": {
+          "package_name": "com.treinano.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "805170449396-de1lag14e5n78vbn99taoe2rjst97a55.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDwlDY8_uFrwiDCLNPJN7v0cbGf8Koc2ns"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "805170449396-de1lag14e5n78vbn99taoe2rjst97a55.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "805170449396-de874b26a0pmrt3s9v5prl3tqbptvd5t.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.treinano.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -20,31 +20,32 @@ flutter run
 iOS roda direto (a configuração do Firebase para iOS já está no projeto).
 Android precisa de um passo rápido — veja abaixo.
 
-### Configurar o Android
+### Android
 
-O app antigo só foi publicado para iOS, então o projeto Firebase ainda não
-tem um app Android registrado. Escolha um dos dois caminhos:
+Configurado em 19/12/2026. O app está registrado no projeto Firebase
+`treinano` com o pacote `com.treinano.app`
+(`1:805170449396:android:9798fbcbbe43420be2c7a1`), o `google-services.json`
+está em `android/app/` e o plugin do Gradle está ativo.
 
-**Opção A — automática (recomendada)**
+> O projeto tem um segundo app Android registrado, com o pacote
+> `com.eidergdc.treinano`. É um registro antigo, de nenhum app que exista
+> hoje — o iOS, o Capacitor e o Flutter usam `com.treinano.app`. Ele aparece
+> no `google-services.json` porque o Firebase exporta todos os clientes; o
+> plugin do Gradle escolhe pelo `applicationId`, então não atrapalha.
+
+**Assinatura.** A keystore de upload fica **fora do repositório**, em
+`~/.keystores/treinano-upload.jks`, e as credenciais em
+`android/key.properties`, que o git ignora. Os dois precisam de backup: sem
+a keystore não dá para publicar atualização nenhuma.
+
+Num clone sem o `key.properties`, o build de release cai na chave de debug
+para que `flutter run --release` continue funcionando. Um pacote assim não
+serve para a Play Store.
 
 ```bash
-dart pub global activate flutterfire_cli
-flutterfire configure --project=treinano
+flutter build appbundle --release   # .aab para a Play Store
+flutter build apk --release         # .apk para instalar direto
 ```
-
-Isso registra o app, reescreve `lib/firebase_options.dart` e baixa o
-`google-services.json` sozinho.
-
-**Opção B — manual**
-
-1. No [console do Firebase](https://console.firebase.google.com/project/treinano/settings/general),
-   adicione um app Android com o pacote `com.treinano.app`.
-2. Baixe o `google-services.json` e coloque em `android/app/`.
-3. Em `android/app/build.gradle.kts`, descomente a linha
-   `id("com.google.gms.google-services")`.
-
-Enquanto isso não for feito, o app mostra uma tela explicando o que falta em
-vez de abrir em branco.
 
 ### Gerar os projetos nativos
 

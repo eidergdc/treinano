@@ -1,12 +1,24 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
-    // Descomente a linha abaixo DEPOIS de colocar o google-services.json
-    // em android/app/ (veja "Configurar o Android" no README).
-    // Com o arquivo ausente, o build falha de proposito, entao ela fica
-    // comentada ate o app Android ser registrado no Firebase.
-    // id("com.google.gms.google-services")
+    // Le o android/app/google-services.json. O app Android foi registrado
+    // no projeto "treinano" em 19/12/2026; sem o arquivo o build falha.
+    id("com.google.gms.google-services")
+}
+
+// Credenciais de assinatura. O arquivo fica fora do git (ver
+// android/.gitignore) e aponta para uma keystore fora do repositorio,
+// em ~/.keystores/. Sem ele o build de release cai na chave de debug,
+// para que "flutter run --release" continue funcionando num clone novo.
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.inputStream().use { stream ->
+        keystoreProperties.load(stream)
+    }
 }
 
 android {
@@ -38,11 +50,32 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+                storeFile = file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig =
+                if (keystorePropertiesFile.exists()) {
+                    signingConfigs.getByName("release")
+                } else {
+                    // Clone sem key.properties: assina com a chave de debug
+                    // para nao quebrar "flutter run --release". Um pacote
+                    // assim NAO serve para a Play Store.
+                    signingConfigs.getByName("debug")
+                }
+            // Sem R8: num app Flutter ele so encolhe a camada Java/Kotlin,
+            // que e pequena (o Dart ja vira codigo nativo AOT). O ganho nao
+            // paga o risco de uma regra de keep faltando derrubar o app so
+            // em release, onde o erro aparece tarde.
         }
     }
 }

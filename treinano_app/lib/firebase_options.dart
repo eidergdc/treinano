@@ -43,22 +43,22 @@ class DefaultFirebaseOptions {
     iosBundleId: 'com.treinano.app',
   );
 
-  /// TODO(eider): registrar o app Android no console do Firebase (projeto
-  /// "treinano", package `com.treinano.app`) e colar aqui o `appId` gerado,
-  /// OU simplesmente rodar `flutterfire configure` que este arquivo e
-  /// reescrito sozinho. Enquanto o appId for o placeholder abaixo, o app
-  /// avisa na inicializacao em vez de quebrar com um erro obscuro.
+  /// Registrado em 19/12/2026 no projeto "treinano" com o pacote
+  /// `com.treinano.app`. A chave de API e diferente da do iOS e da web:
+  /// cada plataforma tem a sua, restringida ao proprio app.
   static const String _androidAppIdPlaceholder =
       '1:805170449396:android:PREENCHER';
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCEPwdLuizj53pImFd0DefpSHq-bYQzqdI',
-    appId: _androidAppIdPlaceholder,
+    apiKey: 'AIzaSyDwlDY8_uFrwiDCLNPJN7v0cbGf8Koc2ns',
+    appId: '1:805170449396:android:9798fbcbbe43420be2c7a1',
     messagingSenderId: '805170449396',
     projectId: 'treinano',
     storageBucket: 'treinano.firebasestorage.app',
   );
 
-  /// `true` quando o Android ainda nao foi registrado no console.
+  /// `true` quando o Android ainda nao foi registrado no console. Hoje e
+  /// sempre `false`; o campo fica como rede de seguranca caso o appId
+  /// volte a ser o placeholder numa reconfiguracao malfeita.
   static bool get androidPending => android.appId == _androidAppIdPlaceholder;
 }

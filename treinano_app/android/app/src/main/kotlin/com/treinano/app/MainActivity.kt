@@ -1,4 +1,4 @@
-package com.treinano.treinano_app
+package com.treinano.app
 
 import io.flutter.embedding.android.FlutterActivity
 
