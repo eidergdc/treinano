@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacidade do Treinano</title>
+<meta name="claude:search" content="Política de privacidade do Treinano, um aplicativo de registro de treinos de academia e corrida para iPhone e Android. Explica quais dados a conta guarda (e-mail, perfil, histórico de treinos, fotos de exercícios), o que fica apenas no aparelho, quais permissões o app pede e como excluir a conta e todos os dados de dentro do app. Documento jurídico em português, com seções numeradas, escrito para usuários e para a revisão da App Store.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Documento jurídico em coluna única: medida curta, âncoras numeradas à esquerda. */
+  :root {
+    --tinta:        #1c1f24;
+    --tinta-fraca:  #5b636e;
+    --papel:        #faf9f7;
+    --papel-alto:   #ffffff;
+    --linha:        #e2ded8;
+    --destaque:     #c4421a;
+    --display: "Newsreader", Georgia, "Times New Roman", serif;
+    --corpo: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --tinta:       #e8e6e3;
+      --tinta-fraca: #9aa1ab;
+      --papel:       #15171a;
+      --papel-alto:  #1d2025;
+      --linha:       #2e3238;
+      --destaque:    #ff7a4d;
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --tinta:       #e8e6e3;
+    --tinta-fraca: #9aa1ab;
+    --papel:       #15171a;
+    --papel-alto:  #1d2025;
+    --linha:       #2e3238;
+    --destaque:    #ff7a4d;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 0 16px 72px;
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: var(--corpo);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .folha { max-width: 42rem; margin: 0 auto; }
+
+  header {
+    padding: 56px 0 28px;
+    border-bottom: 1px solid var(--linha);
+    margin-bottom: 36px;
+  }
+
+  .marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--destaque);
+    margin-bottom: 14px;
+  }
+
+  .marca::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--destaque);
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(2rem, 6vw, 2.75rem);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+
+  .datas {
+    font-size: 14px;
+    color: var(--tinta-fraca);
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .resumo {
+    background: var(--papel-alto);
+    border: 1px solid var(--linha);
+    border-left: 3px solid var(--destaque);
+    border-radius: 4px;
+    padding: 18px 20px;
+    margin: 0 0 40px;
+  }
+
+  .resumo p { margin: 0 0 10px; }
+  .resumo p:last-child { margin-bottom: 0; }
+
+  section { margin-bottom: 40px; scroll-margin-top: 24px; }
+
+  h2 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 1.4rem;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin: 0 0 14px;
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    text-wrap: balance;
+  }
+
+  h2 .num {
+    font-family: var(--corpo);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--destaque);
+    font-variant-numeric: tabular-nums;
+    flex: none;
+    padding-top: 2px;
+  }
+
+  h3 {
+    font-family: var(--corpo);
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 24px 0 8px;
+  }
+
+  p { margin: 0 0 14px; }
+  p:last-child { margin-bottom: 0; }
+
+  ul { margin: 0 0 14px; padding-left: 20px; }
+  li { margin-bottom: 7px; }
+  li:last-child { margin-bottom: 0; }
+
+  strong { font-weight: 600; }
+
+  .tabela-area { overflow-x: auto; margin: 0 0 16px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14.5px;
+    min-width: 30rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 10px 14px 10px 0;
+    border-bottom: 1px solid var(--linha);
+    vertical-align: top;
+  }
+
+  th {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--tinta-fraca);
+  }
+
+  .caminho {
+    font-family: var(--corpo);
+    font-weight: 600;
+    background: var(--papel-alto);
+    border: 1px solid var(--linha);
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-size: 0.92em;
+    white-space: nowrap;
+  }
+
+  .contato {
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  a { color: var(--destaque); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--destaque); outline-offset: 3px; border-radius: 2px; }
+
+  footer {
+    border-top: 1px solid var(--linha);
+    padding-top: 22px;
+    font-size: 13.5px;
+    color: var(--tinta-fraca);
+  }
+
+  @media (max-width: 420px) {
+    header { padding-top: 40px; }
+    th, td { padding-right: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="folha">
+
+  <header>
+    <div class="marca">Treinano</div>
+    <h1>Política de Privacidade</h1>
+    <p class="datas">Em vigor desde 18 de dezembro de 2026 &middot; Última atualização em 18 de dezembro de 2026</p>
+  </header>
+
+  <div class="resumo">
+    <p><strong>Em resumo:</strong> o Treinano guarda só o que você digita nele — sua conta, seu perfil, seus treinos e as fotos que você escolhe enviar. Nada disso é vendido, compartilhado para publicidade ou usado para rastrear você em outros aplicativos e sites.</p>
+    <p>O app não tem anúncios, não tem ferramenta de análise de comportamento e não pede sua localização. Você pode apagar a conta e todos os dados de dentro do próprio app, a qualquer momento.</p>
+  </div>
+
+  <section id="quem">
+    <h2><span class="num">01</span> Quem somos</h2>
+    <p>O Treinano é um aplicativo para registrar treinos de academia e de corrida. Esta política explica quais dados ele guarda, por quê, e o que você pode fazer com eles. Ela vale para o aplicativo no iPhone e no Android.</p>
+    <p>O responsável pelo tratamento dos seus dados — o controlador, na linguagem da LGPD — é a <strong>Tropical Tech Solutions</strong>, que desenvolve e mantém o aplicativo. O contato está no fim desta página.</p>
+  </section>
+
+  <section id="dados">
+    <h2><span class="num">02</span> Dados que você fornece</h2>
+    <p>Todos os dados abaixo são criados por você dentro do app. Nenhum é coletado em segundo plano.</p>
+
+    <div class="tabela-area">
+      <table>
+        <thead>
+          <tr><th>Dado</th><th>Para quê</th><th>Obrigatório</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Nome e e-mail</td>
+            <td>Identificar sua conta e permitir que você entre de outro aparelho</td>
+            <td>Sim</td>
+          </tr>
+          <tr>
+            <td>Senha</td>
+            <td>Proteger o acesso. É tratada pelo Firebase Authentication e o app nunca a armazena nem a vê</td>
+            <td>Sim</td>
+          </tr>
+          <tr>
+            <td>Perfil: foto, idade, altura, peso, peso-alvo, objetivo, nível de experiência, horário preferido, meta semanal, bio</td>
+            <td>Personalizar o acompanhamento e calcular suas estatísticas</td>
+            <td>Não</td>
+          </tr>
+          <tr>
+            <td>Exercícios, cargas, séries, repetições, planos de corrida e histórico de treinos</td>
+            <td>É a função do app: guardar e evoluir o seu treino</td>
+            <td>Sim, se você usar o app</td>
+          </tr>
+          <tr>
+            <td>Fotos de exercícios</td>
+            <td>Ilustrar um exercício que você criou</td>
+            <td>Não</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Idade, altura e peso são informações de condicionamento físico que você digita no perfil. O app <strong>não</strong> se conecta ao Apple Saúde (HealthKit), ao Google Fit nem a qualquer outro serviço de saúde, e não lê dados de nenhum sensor do aparelho.</p>
+  </section>
+
+  <section id="aparelho">
+    <h2><span class="num">03</span> Dados que ficam só no seu aparelho</h2>
+    <p>Estes nunca saem do celular e não são enviados a lugar nenhum:</p>
+    <ul>
+      <li>Suas preferências de aparência: tema claro ou escuro, cor de destaque e tamanho da fonte.</li>
+      <li>Suas preferências de som, vibração, notificações e manter a tela ligada.</li>
+      <li>O treino em andamento, para você poder fechar o app no meio e retomar depois.</li>
+    </ul>
+    <p>Desinstalar o app apaga tudo isso.</p>
+  </section>
+
+  <section id="nao">
+    <h2><span class="num">04</span> O que o app não faz</h2>
+    <ul>
+      <li>Não exibe anúncios.</li>
+      <li>Não rastreia você em outros aplicativos ou sites, e não usa identificadores de publicidade.</li>
+      <li>Não usa ferramentas de análise de comportamento nem de registro de uso.</li>
+      <li>Não pede nem usa sua localização.</li>
+      <li>Não lê sua agenda, seus contatos, suas mensagens ou seus arquivos.</li>
+      <li>Não vende, aluga nem troca seus dados com ninguém.</li>
+    </ul>
+  </section>
+
+  <section id="permissoes">
+    <h2><span class="num">05</span> Permissões que o app pede</h2>
+    <p>Cada permissão é pedida no momento em que você usa o recurso, e recusar não impede o resto do app de funcionar.</p>
+    <ul>
+      <li><strong>Fotos.</strong> Para você escolher uma imagem já existente para um exercício ou para o seu perfil. O app acessa apenas a imagem que você seleciona.</li>
+      <li><strong>Câmera.</strong> Para tirar uma foto na hora, com a mesma finalidade.</li>
+      <li><strong>Notificações.</strong> Para avisar quando o descanso entre séries acabou e quando é hora de trocar entre correr e caminhar. São notificações geradas pelo próprio aparelho: não há servidor de notificações e nenhum identificador do seu celular é enviado para nós.</li>
+    </ul>
+  </section>
+
+  <section id="onde">
+    <h2><span class="num">06</span> Onde os dados ficam</h2>
+    <p>Sua conta, seu perfil, seus treinos e suas fotos ficam no <strong>Google Firebase</strong> (Authentication, Cloud Firestore e Cloud Storage), que hospeda os dados em servidores do Google Cloud. O Google atua como fornecedor de infraestrutura e trata esses dados apenas para manter o serviço no ar, conforme os <a href="https://firebase.google.com/terms/data-processing-terms" rel="noopener">Termos de Tratamento de Dados do Firebase</a>.</p>
+    <p>O acesso é restrito à sua conta: as regras de segurança do banco só permitem ler e escrever os documentos que pertencem ao seu próprio usuário. A comunicação entre o app e o servidor é criptografada com HTTPS.</p>
+    <p>Fora do Google, nenhum outro terceiro recebe seus dados.</p>
+  </section>
+
+  <section id="tempo">
+    <h2><span class="num">07</span> Por quanto tempo guardamos</h2>
+    <p>Enquanto a sua conta existir. Não há expurgo automático: seu histórico fica disponível para você comparar a evolução ao longo dos anos. Quando você apaga a conta, tudo é removido junto.</p>
+  </section>
+
+  <section id="excluir">
+    <h2><span class="num">08</span> Como apagar sua conta e seus dados</h2>
+    <p>De dentro do app, sem precisar pedir por e-mail:</p>
+    <ul>
+      <li>Abra a aba <span class="caminho">Perfil</span>.</li>
+      <li>Role até o fim e toque em <span class="caminho">Excluir minha conta</span>.</li>
+      <li>Confirme com a sua senha.</li>
+    </ul>
+    <p>A exclusão é imediata e definitiva. São apagados: o histórico completo de treinos, seus exercícios e a evolução de cada um, o perfil, as fotos enviadas e o próprio acesso com aquele e-mail. Não é possível desfazer, e não guardamos cópia de segurança para recuperação.</p>
+    <p>Se preferir só parar de usar por um tempo, saia da conta em vez de excluí-la — assim seus treinos continuam lá quando você voltar.</p>
+  </section>
+
+  <section id="direitos">
+    <h2><span class="num">09</span> Seus direitos</h2>
+    <p>Pela Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018) e, para quem estiver na União Europeia, pelo GDPR, você pode a qualquer momento:</p>
+    <ul>
+      <li><strong>Acessar e corrigir</strong> seus dados — tudo o que guardamos aparece nas telas de Perfil, Exercícios e Histórico, e é editável ali mesmo.</li>
+      <li><strong>Excluir</strong> seus dados, pelo caminho descrito acima.</li>
+      <li><strong>Revogar permissões</strong> de fotos, câmera e notificações nos ajustes do sistema do seu aparelho.</li>
+      <li><strong>Pedir uma cópia</strong> dos seus dados, escrevendo para o contato abaixo.</li>
+    </ul>
+  </section>
+
+  <section id="criancas">
+    <h2><span class="num">10</span> Crianças</h2>
+    <p>O Treinano não se destina a menores de 13 anos e não coleta intencionalmente dados dessa faixa etária. Se você é responsável por uma criança que criou uma conta, use o contato abaixo e nós a apagaremos.</p>
+  </section>
+
+  <section id="mudancas">
+    <h2><span class="num">11</span> Mudanças nesta política</h2>
+    <p>Se algo mudar no que o app coleta, esta página é atualizada e a data de "última atualização" no topo muda junto. Alterações relevantes também serão avisadas dentro do app.</p>
+  </section>
+
+  <section id="contato">
+    <h2><span class="num">12</span> Contato</h2>
+    <p>Dúvidas sobre privacidade, pedidos de cópia dos seus dados ou de exclusão da conta:</p>
+    <p class="contato"><a href="mailto:contato@tropicaltech.solutions">contato@tropicaltech.solutions</a></p>
+    <p>Respondemos em até 30 dias, o prazo previsto pela LGPD.</p>
+  </section>
+
+  <footer>
+    Treinano &middot; Política de Privacidade &middot; 18 de dezembro de 2026
+  </footer>
+
+</div>
+</body>
+</html>

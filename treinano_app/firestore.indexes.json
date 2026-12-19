@@ -1,0 +1,29 @@
+{
+  "comment": [
+    "Indices opcionais. O app funciona sem eles: as consultas filtram por",
+    "userId e ordenam no cliente, exatamente como o app React fazia.",
+    "Publique estes indices quando o historico ficar grande e voce quiser",
+    "ativar WorkoutRepository.watchHistoryPaged (ordenacao e limite no",
+    "servidor, em vez de baixar a colecao inteira).",
+    "Publicar com: firebase deploy --only firestore:indexes"
+  ],
+  "indexes": [
+    {
+      "collectionGroup": "workout_history",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "userId", "order": "ASCENDING" },
+        { "fieldPath": "startTime", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "user_exercises",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "userId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

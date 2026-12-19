@@ -1,0 +1,98 @@
+rules_version = '2';
+
+// Regras de seguranca do Firestore do projeto "treinano".
+//
+// O repositorio do app React nao tinha nenhum arquivo de regras, entao nao
+// da para saber o que esta publicado hoje no console. Estas regras sao o
+// minimo correto para o modelo de dados do app: cada pessoa so enxerga e
+// altera os proprios dados.
+//
+// Para publicar:
+//   firebase deploy --only firestore:rules
+// (ou cole o conteudo em Firestore > Regras no console)
+//
+// ATENCAO: revise antes de publicar. Se o banco atual estiver em modo de
+// teste (acesso aberto), publicar isto fecha o acesso imediatamente — o que
+// e o objetivo, mas conferir primeiro evita susto.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // O banco veio do app React e tem documentos antigos em snake_case —
+    // e por isso que os modelos Dart leem os dois nomes. Se as regras
+    // exigissem so camelCase, todo documento antigo ficaria ilegivel e a
+    // pessoa perderia o proprio historico. Estas funcoes aceitam as duas
+    // grafias na LEITURA; a criacao exige camelCase, que e o que os dois
+    // apps escrevem hoje.
+    function donoDe(d) {
+      return d.get('userId', d.get('user_id', ''));
+    }
+
+    function criadorDe(d) {
+      return d.get('createdBy', d.get('created_by', ''));
+    }
+
+    // Perfil: so o dono le e escreve. O id do documento e o uid.
+    //
+    // O delete precisa ser permitido ao dono: a exclusao de conta
+    // (auth_repository._deleteUserData) apaga este documento antes de
+    // remover o usuario do Auth. Com `delete: if false` a exclusao
+    // falharia no ultimo passo, e o app deixaria de cumprir a diretriz
+    // 5.1.1(v) da App Store.
+    match /profiles/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+                    && request.resource.data.id == uid;
+      allow update: if isOwner(uid);
+      allow delete: if isOwner(uid);
+    }
+
+    // Definicoes de exercicio. Qualquer pessoa autenticada pode ler
+    // (um exercicio pode ser compartilhado entre contas), mas so quem
+    // criou pode alterar ou apagar.
+    match /exercises/{exerciseId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+                    && request.resource.data.createdBy == request.auth.uid;
+      allow update, delete: if signedIn()
+                            && criadorDe(resource.data) == request.auth.uid;
+    }
+
+    // Progresso de cada pessoa em cada exercicio.
+    match /user_exercises/{id} {
+      allow read: if signedIn() && donoDe(resource.data) == request.auth.uid;
+      allow create: if signedIn()
+                    && request.resource.data.userId == request.auth.uid;
+      // No update o dono e conferido no documento que ja existe. Conferir
+      // tambem o que chega impediria atualizacao parcial de documento
+      // antigo, onde o campo novo nem vem no payload.
+      allow update: if signedIn()
+                    && donoDe(resource.data) == request.auth.uid
+                    && donoDe(request.resource.data) == request.auth.uid;
+      allow delete: if signedIn() && donoDe(resource.data) == request.auth.uid;
+    }
+
+    // Historico de treinos: so leitura e escrita pelo dono; sem edicao
+    // depois de salvo (o app nunca altera um treino gravado).
+    match /workout_history/{id} {
+      allow read: if signedIn() && donoDe(resource.data) == request.auth.uid;
+      allow create: if signedIn()
+                    && request.resource.data.userId == request.auth.uid;
+      allow update: if false;
+      allow delete: if signedIn() && donoDe(resource.data) == request.auth.uid;
+    }
+
+    // Nada mais e acessivel.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

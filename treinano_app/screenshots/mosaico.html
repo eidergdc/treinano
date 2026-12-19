@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1320px; height:2868px; overflow:hidden; background:#09090B; }
+
+  /* O palco tem a largura dos cinco quadros juntos. Cada captura mostra
+     uma janela de 1320px dele, deslocada — assim o fundo, o brilho e as
+     faixas atravessam de um quadro para o outro sem emenda. */
+  .palco {
+    position:absolute; top:0; left:0;
+    width:6600px; height:2868px;
+    background:
+      radial-gradient(1200px 1400px at 700px 500px,  rgba(255,69,0,.30), transparent 70%),
+      radial-gradient(1100px 1300px at 2100px 2300px, rgba(255,110,0,.22), transparent 70%),
+      radial-gradient(1300px 1500px at 3350px 400px, rgba(255,69,0,.26), transparent 70%),
+      radial-gradient(1100px 1300px at 4700px 2400px, rgba(255,140,0,.20), transparent 70%),
+      radial-gradient(1300px 1500px at 5950px 600px, rgba(255,69,0,.28), transparent 70%),
+      linear-gradient(160deg, #101013 0%, #09090B 45%, #121013 100%);
+  }
+
+  /* Uma faixa diagonal contínua: é ela que o olho segue de um quadro ao
+     outro e dá a sensação de mosaico. */
+  .faixa {
+    position:absolute; left:-200px; width:7000px; height:300px;
+    background:linear-gradient(90deg, transparent, rgba(255,69,0,.10) 20%, rgba(255,69,0,.16) 50%, rgba(255,69,0,.10) 80%, transparent);
+    transform-origin:left center;
+  }
+  .faixa.a { top:1750px; transform:rotate(-7deg); }
+  .faixa.b { top:620px;  transform:rotate(-7deg); height:180px; opacity:.55; }
+
+  .celular {
+    position:absolute; top:0;
+    width:1120px; height:2433px;
+    border-radius:120px;
+    overflow:hidden;
+    background:#000;
+    border:9px solid rgba(255,255,255,.14);
+    box-shadow:
+      0 60px 140px rgba(0,0,0,.75),
+      0 0 0 2px rgba(255,69,0,.35),
+      0 0 120px rgba(255,69,0,.28);
+    transform:rotate(-7deg);
+  }
+  .celular img { width:100%; height:100%; display:block; object-fit:cover; }
+
+  .titulo {
+    position:absolute;
+    width:1180px;
+    font-family:"SF Pro Display","Helvetica Neue",-apple-system,sans-serif;
+    font-weight:800;
+    font-size:112px;
+    line-height:1.06;
+    letter-spacing:-.035em;
+    color:#FFFFFF;
+    text-shadow:0 6px 40px rgba(0,0,0,.85);
+  }
+  .titulo em { font-style:normal; color:#FF5A1F; }
+  .sub {
+    display:block; margin-top:26px;
+    font-size:52px; font-weight:500; letter-spacing:-.01em;
+    color:rgba(255,255,255,.62);
+  }
+</style>
+</head>
+<body>
+<div class="palco" id="palco">
+  <div class="faixa a"></div>
+  <div class="faixa b"></div>
+
+  <!-- quadro 1 -->
+  <div class="titulo" style="left:92px; top:150px;">Sua rotina<br>em <em>um lugar só</em>
+    <span class="sub">Treinos, cargas e sequência</span></div>
+  <div class="celular" style="left:100px; top:720px;"><img src="cru/01-inicio.png"></div>
+
+  <!-- quadro 2 -->
+  <div class="titulo" style="left:1412px; top:2190px;">Cada série<br><em>marcada</em> na hora
+    <span class="sub">Com descanso cronometrado</span></div>
+  <div class="celular" style="left:1420px; top:-330px;"><img src="cru/04-treino.png"></div>
+
+  <!-- quadro 3 -->
+  <div class="titulo" style="left:2732px; top:150px;">Corrida com<br><em>aquecimento</em>
+    <span class="sub">Intervalos e avisos no ouvido</span></div>
+  <div class="celular" style="left:2740px; top:720px;"><img src="cru/05-corrida.png"></div>
+
+  <!-- quadro 4 -->
+  <div class="titulo" style="left:4052px; top:2190px;">A carga sobe<br>quando <em>você</em> sobe
+    <span class="sub">A evolução vem pronta</span></div>
+  <div class="celular" style="left:4060px; top:-330px;"><img src="cru/03-exercicios.png"></div>
+
+  <!-- quadro 5 -->
+  <div class="titulo" style="left:5372px; top:150px;">Sua evolução<br>em <em>números</em>
+    <span class="sub">Volume, tempo e frequência</span></div>
+  <div class="celular" style="left:5380px; top:720px;"><img src="cru/02-progresso.png"></div>
+</div>
+<script>
+  const quadro = Number(new URLSearchParams(location.search).get('q') || 0);
+  document.getElementById('palco').style.left = (-1320 * quadro) + 'px';
+</script>
+</body>
+</html>
