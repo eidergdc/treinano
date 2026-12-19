@@ -1,9 +1,11 @@
 name: treinano_app
 description: "Treinano - acompanhe seus treinos e evolua."
 publish_to: 'none'
-# Enquanto o app nao foi lancado, o nome da versao fica em 1.0.0; o que
-# sobe a cada envio e so o numero de build, que a App Store exige unico.
-version: 1.0.0+12
+# 1.0.0 (build 12) esta em revisao na Apple. O numero de build precisa ser
+# unico e sempre crescente: 1 a 12 ja foram usados, entao o proximo envio e
+# o 13, qualquer que seja o nome da versao. Se a Apple recusar o 1.0.0, o
+# nome volta para 1.0.0 e o build continua 13.
+version: 1.0.1+13
 
 environment:
   sdk: ^3.13.0
