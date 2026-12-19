@@ -50,6 +50,10 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Testes que rodam no aparelho. Necessarios para o servico em primeiro
+  # plano: ele e exported=false, entao so o proprio app consegue inicia-lo.
+  integration_test:
+    sdk: flutter
   flutter_lints: ^5.0.0
 
 flutter:

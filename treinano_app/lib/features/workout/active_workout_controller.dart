@@ -11,6 +11,7 @@ import '../../data/models/workout.dart';
 import '../../providers/app_providers.dart';
 import '../../services/feedback_service.dart';
 import '../../services/notification_service.dart';
+import '../../services/workout_foreground_service.dart';
 import 'cardio_session.dart';
 
 /// Estado do cronometro de descanso.
@@ -287,6 +288,9 @@ class ActiveWorkoutController extends StateNotifier<ActiveWorkout?>
         clearRest: (restored.rest?.remainingSeconds ?? 0) <= 0,
       );
       _ensureTicker();
+      // O treino voltou, entao o servico precisa voltar junto — senao o
+      // app seria congelado de novo na primeira vez que a tela apagar.
+      unawaited(_ligarServicoDeTreino());
     } catch (error) {
       debugPrint('Não foi possível retomar o treino salvo: $error');
       _prefs.remove(_storageKey);
@@ -301,6 +305,19 @@ class ActiveWorkoutController extends StateNotifier<ActiveWorkout?>
     }
     _prefs.setString(_storageKey, jsonEncode(current.toJson()));
   }
+
+  /// `true` quando quem dispara os avisos e o timer deste controlador, e
+  /// nao o alarme agendado no sistema.
+  ///
+  /// So acontece no Android, com o servico em primeiro plano de pe: ai o
+  /// processo nao e congelado, o timer continua contando com a tela
+  /// apagada, e o aviso sai no segundo certo em vez de depender de um
+  /// alarme inexato que o Doze pode atrasar.
+  ///
+  /// Quando e `true`, nada e agendado no sistema — senao o alarme antigo
+  /// poderia disparar no mesmo instante e a pessoa receberia o aviso duas
+  /// vezes.
+  bool get _avisaPeloTimer => WorkoutForegroundService.instance.ativo;
 
   void _ensureTicker() {
     _ticker?.cancel();
@@ -334,6 +351,13 @@ class ActiveWorkoutController extends StateNotifier<ActiveWorkout?>
       state = current.copyWith(clearRest: true);
       _persist();
       FeedbackService.instance.alert(AlertLevel.urgent);
+      if (_avisaPeloTimer) {
+        unawaited(
+          NotificationService.instance.showRestDoneNow(
+            isExerciseRest: rest.isExerciseRest,
+          ),
+        );
+      }
       return;
     }
 
@@ -341,6 +365,13 @@ class ActiveWorkoutController extends StateNotifier<ActiveWorkout?>
       _firedAlerts.add(remaining);
       if (remaining == 10) {
         FeedbackService.instance.alert(AlertLevel.warning);
+        if (_avisaPeloTimer) {
+          unawaited(
+            NotificationService.instance.showRestWarningNow(
+              isExerciseRest: rest.isExerciseRest,
+            ),
+          );
+        }
       } else if (remaining == 5 || remaining <= 3) {
         FeedbackService.instance.alert(AlertLevel.urgent);
       }
@@ -371,6 +402,19 @@ class ActiveWorkoutController extends StateNotifier<ActiveWorkout?>
     if (_ref.read(settingsProvider).notificationsEnabled) {
       unawaited(NotificationService.instance.ensurePermission());
     }
+    unawaited(_ligarServicoDeTreino());
+  }
+
+  /// Liga o servico em primeiro plano (so Android).
+  ///
+  /// E o que impede o Android de congelar o processo com a tela apagada.
+  /// Se o sistema recusar, `ativo` fica `false` e os avisos voltam a ser
+  /// agendados como alarme — menos preciso, mas melhor do que nada.
+  Future<void> _ligarServicoDeTreino() async {
+    await WorkoutForegroundService.instance.start(
+      titulo: 'Treino em andamento',
+      texto: 'Toque para voltar ao treino.',
+    );
   }
 
   void cancel() {
@@ -380,6 +424,7 @@ class ActiveWorkoutController extends StateNotifier<ActiveWorkout?>
     _lastCardioWarmup = null;
     NotificationService.instance.cancelRestAlerts();
     NotificationService.instance.cancelCardioAlerts();
+    unawaited(WorkoutForegroundService.instance.stop());
     state = null;
     _prefs.remove(_storageKey);
   }
@@ -584,7 +629,7 @@ class ActiveWorkoutController extends StateNotifier<ActiveWorkout?>
     _persist();
     _ensureTicker();
 
-    if (_ref.read(settingsProvider).notificationsEnabled) {
+    if (_ref.read(settingsProvider).notificationsEnabled && !_avisaPeloTimer) {
       NotificationService.instance.scheduleRestAlerts(
         seconds: seconds,
         isExerciseRest: isExerciseRest,
@@ -624,7 +669,7 @@ class ActiveWorkoutController extends StateNotifier<ActiveWorkout?>
     );
     _persist();
 
-    if (_ref.read(settingsProvider).notificationsEnabled) {
+    if (_ref.read(settingsProvider).notificationsEnabled && !_avisaPeloTimer) {
       NotificationService.instance.scheduleRestAlerts(
         seconds: newEnd.difference(DateTime.now()).inSeconds,
         isExerciseRest: rest.isExerciseRest,
@@ -726,6 +771,14 @@ class ActiveWorkoutController extends StateNotifier<ActiveWorkout?>
 
     if (cardio.isFinished()) {
       FeedbackService.instance.alert(AlertLevel.urgent);
+      if (_avisaPeloTimer && _ref.read(settingsProvider).notificationsEnabled) {
+        unawaited(
+          NotificationService.instance.showCardioChangeNow(
+            toRun: false,
+            lastPhase: true,
+          ),
+        );
+      }
       stopCardio();
       return;
     }
@@ -742,6 +795,14 @@ class ActiveWorkoutController extends StateNotifier<ActiveWorkout?>
     if (trocou) {
       _firedCardioAlerts.clear();
       FeedbackService.instance.alert(AlertLevel.urgent);
+      if (_avisaPeloTimer) {
+        // _lastCardioWarmup ainda guarda a fase anterior: so ela sabe se a
+        // pessoa acabou de sair do aquecimento.
+        _mostrarTrocaDeFaseAgora(
+          cardio,
+          saiuDoAquecimento: _lastCardioWarmup == true,
+        );
+      }
       _scheduleCardioNotification();
     } else if (_lastCardioPhase == null) {
       _scheduleCardioNotification();
@@ -755,6 +816,17 @@ class ActiveWorkoutController extends StateNotifier<ActiveWorkout?>
       if (restante == 10) {
         _firedCardioAlerts.add(restante);
         FeedbackService.instance.alert(AlertLevel.warning);
+        if (_avisaPeloTimer &&
+            _ref.read(settingsProvider).notificationsEnabled) {
+          final proxima = cardio.nextPhase();
+          unawaited(
+            NotificationService.instance.showCardioWarningNow(
+              toRun: proxima == CardioPhase.running,
+              lastPhase: proxima == CardioPhase.done,
+              leavingWarmup: cardio.isWarmup(),
+            ),
+          );
+        }
       } else if (restante <= 3) {
         _firedCardioAlerts.add(restante);
         FeedbackService.instance.alert(AlertLevel.urgent);
@@ -762,10 +834,30 @@ class ActiveWorkoutController extends StateNotifier<ActiveWorkout?>
     }
   }
 
+  /// Avisa a troca que acabou de acontecer.
+  ///
+  /// [cardio] ja esta na fase nova, entao a fase que a pessoa deve adotar
+  /// agora e a atual — nao a proxima, como no agendamento.
+  void _mostrarTrocaDeFaseAgora(
+    CardioSession cardio, {
+    required bool saiuDoAquecimento,
+  }) {
+    if (!_ref.read(settingsProvider).notificationsEnabled) return;
+    unawaited(
+      NotificationService.instance.showCardioChangeNow(
+        toRun: cardio.phase() == CardioPhase.running,
+        lastPhase: false,
+        leavingWarmup: saiuDoAquecimento,
+      ),
+    );
+  }
+
   void _scheduleCardioNotification() {
     final cardio = state?.cardio;
     if (cardio == null || cardio.isPaused) return;
     if (!_ref.read(settingsProvider).notificationsEnabled) return;
+    // Com o servico em primeiro plano de pe, quem avisa e o timer.
+    if (_avisaPeloTimer) return;
 
     final restante = cardio.remainingInPhase();
     // Perguntar qual e a proxima fase em vez de deduzir da atual: com o
@@ -876,6 +968,7 @@ class ActiveWorkoutController extends StateNotifier<ActiveWorkout?>
       _lastCardioWarmup = null;
       await NotificationService.instance.cancelRestAlerts();
       await NotificationService.instance.cancelCardioAlerts();
+      await WorkoutForegroundService.instance.stop();
       state = null;
       await _prefs.remove(_storageKey);
 

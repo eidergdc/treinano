@@ -8,6 +8,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- Manter a tela ligada durante o treino -->
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- Servico em primeiro plano durante o treino, para o Android nao
+         congelar o processo e atrasar os avisos de troca de fase. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <application
         android:label="Treinano"
         android:name="${applicationName}"
@@ -35,6 +39,17 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <service
+            android:name=".WorkoutService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <!-- O Google Play le esta justificativa na revisao. O tipo
+                 "health" exigiria permissao de sensor corporal ou de
+                 reconhecimento de atividade, e o app nao le sensor algum. -->
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Cronometro de intervalos de treino: mantem o app vivo enquanto a pessoa treina com a tela apagada, para os avisos de troca entre correr e caminhar e de fim do descanso entre series tocarem no segundo exato." />
+        </service>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

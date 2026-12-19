@@ -47,6 +47,31 @@ flutter build appbundle --release   # .aab para a Play Store
 flutter build apk --release         # .apk para instalar direto
 ```
 
+**Serviço em primeiro plano.** Durante o treino o app roda um serviço em
+primeiro plano (`WorkoutService`), com uma notificação permanente e
+silenciosa. Ele não conta o tempo: existe para o Android não congelar o
+processo quando a tela apaga. Com o processo vivo, os avisos de troca de
+fase saem no segundo certo, disparados pelo timer; sem ele, sobrariam os
+alarmes agendados no sistema, que são inexatos e podem atrasar minutos no
+Doze.
+
+O tipo declarado é `specialUse`. O tipo `health`, que seria o óbvio para um
+app de treino, exige `BODY_SENSORS`, `ACTIVITY_RECOGNITION` ou outra
+permissão de sensor, e este app não lê sensor nenhum.
+
+> ⚠️ **Na Play Console**, em *Política → Conteúdo do app*, é obrigatório
+> declarar o tipo de serviço em primeiro plano e justificar o uso. O texto
+> da justificativa está no `AndroidManifest.xml`, na propriedade
+> `PROPERTY_SPECIAL_USE_FGS_SUBTYPE`. O Google revisa essa justificativa;
+> sem ela o envio é recusado.
+
+Como o serviço é `exported="false"`, só o próprio app consegue iniciá-lo —
+nem o adb. Por isso o teste dele roda no aparelho:
+
+```bash
+flutter test integration_test/workout_service_test.dart -d <emulador>
+```
+
 ### Gerar os projetos nativos
 
 Você disse que gera os builds. Os comandos são:

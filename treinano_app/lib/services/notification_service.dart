@@ -129,6 +129,27 @@ class NotificationService {
     ),
   );
 
+  // Os textos ficam nestes helpers porque cada aviso tem dois caminhos:
+  // agendado no sistema (quando o app pode ser congelado) e disparado na
+  // hora pelo timer (quando o servico em primeiro plano mantem o app vivo).
+  // Separar evita que os dois caminhos digam coisas diferentes.
+
+  ({String title, String body}) _restWarningText({
+    required bool isExerciseRest,
+  }) => (
+    title: '⏰ Faltam 10 segundos',
+    body:
+        isExerciseRest
+            ? 'Prepare-se para o próximo exercício.'
+            : 'Prepare-se para a próxima série.',
+  );
+
+  ({String title, String body}) _restDoneText({required bool isExerciseRest}) =>
+      (
+        title: isExerciseRest ? '🎯 Próximo exercício!' : '💪 Próxima série!',
+        body: 'Descanso terminado. Bora!',
+      );
+
   /// Agenda os avisos do descanso: um a 10 segundos do fim e outro no fim.
   ///
   /// [seconds] e a duracao total do descanso a partir de agora.
@@ -145,24 +166,33 @@ class NotificationService {
     final now = tz.TZDateTime.now(tz.local);
 
     if (seconds > 12) {
+      final texto = _restWarningText(isExerciseRest: isExerciseRest);
       await _schedule(
         id: _restWarningId,
         when: now.add(Duration(seconds: seconds - 10)),
-        title: '⏰ Faltam 10 segundos',
-        body:
-            isExerciseRest
-                ? 'Prepare-se para o próximo exercício.'
-                : 'Prepare-se para a próxima série.',
+        title: texto.title,
+        body: texto.body,
       );
     }
 
+    final fim = _restDoneText(isExerciseRest: isExerciseRest);
     await _schedule(
       id: _restDoneId,
       when: now.add(Duration(seconds: seconds)),
-      title: isExerciseRest ? '🎯 Próximo exercício!' : '💪 Próxima série!',
-      body: 'Descanso terminado. Bora!',
+      title: fim.title,
+      body: fim.body,
     );
   }
+
+  /// Mostra agora o aviso de 10 segundos do descanso.
+  Future<void> showRestWarningNow({required bool isExerciseRest}) => _showNow(
+    _restWarningId,
+    _restWarningText(isExerciseRest: isExerciseRest),
+  );
+
+  /// Mostra agora o aviso de fim do descanso.
+  Future<void> showRestDoneNow({required bool isExerciseRest}) =>
+      _showNow(_restDoneId, _restDoneText(isExerciseRest: isExerciseRest));
 
   Future<void> _schedule({
     required int id,
@@ -188,6 +218,44 @@ class NotificationService {
     }
   }
 
+  ({String title, String body}) _cardioWarningText({
+    required bool toRun,
+    required bool lastPhase,
+    required bool leavingWarmup,
+  }) => (
+    title:
+        lastPhase
+            ? '⏱️ 10 segundos para o fim'
+            : leavingWarmup
+            ? '⏱️ 10s para acabar o aquecimento'
+            : (toRun ? '⏱️ 10s para voltar a correr' : '⏱️ 10s para caminhar'),
+    body:
+        lastPhase
+            ? 'Último esforço!'
+            : leavingWarmup
+            ? (toRun ? 'Prepare-se para acelerar.' : 'Já vai começar.')
+            : (toRun ? 'Prepare-se para acelerar.' : 'Pode começar a aliviar.'),
+  );
+
+  ({String title, String body}) _cardioChangeText({
+    required bool toRun,
+    required bool lastPhase,
+    required bool leavingWarmup,
+  }) => (
+    title:
+        lastPhase
+            ? '🏁 Treino de corrida concluído!'
+            : leavingWarmup
+            ? (toRun ? '🏃 Aquecimento feito. Bora!' : '🚶 Aquecimento feito')
+            : (toRun ? '🏃 Hora de correr!' : '🚶 Pode caminhar'),
+    body:
+        lastPhase
+            ? 'Mandou bem. Finalize o treino no app.'
+            : leavingWarmup
+            ? 'Começaram os intervalos.'
+            : (toRun ? 'Acelera, o descanso acabou.' : 'Respira e recupera.'),
+  );
+
   /// Avisa a proxima troca de fase da corrida.
   ///
   /// Sem isto o aviso de "volte a correr" so existiria com o app aberto na
@@ -209,44 +277,75 @@ class NotificationService {
     // Aviso 10 segundos antes, para dar tempo de se preparar — sem ele a
     // troca de fase pega de surpresa quem esta correndo.
     if (seconds > 12) {
+      final aviso = _cardioWarningText(
+        toRun: toRun,
+        lastPhase: lastPhase,
+        leavingWarmup: leavingWarmup,
+      );
       await _schedule(
         id: _cardioWarningId,
         when: agora.add(Duration(seconds: seconds - 10)),
-        title:
-            lastPhase
-                ? '⏱️ 10 segundos para o fim'
-                : leavingWarmup
-                ? '⏱️ 10s para acabar o aquecimento'
-                : (toRun
-                    ? '⏱️ 10s para voltar a correr'
-                    : '⏱️ 10s para caminhar'),
-        body:
-            lastPhase
-                ? 'Último esforço!'
-                : leavingWarmup
-                ? (toRun ? 'Prepare-se para acelerar.' : 'Já vai começar.')
-                : (toRun
-                    ? 'Prepare-se para acelerar.'
-                    : 'Pode começar a aliviar.'),
+        title: aviso.title,
+        body: aviso.body,
       );
     }
 
+    final troca = _cardioChangeText(
+      toRun: toRun,
+      lastPhase: lastPhase,
+      leavingWarmup: leavingWarmup,
+    );
     await _schedule(
       id: _cardioId,
       when: agora.add(Duration(seconds: seconds)),
-      title:
-          lastPhase
-              ? '🏁 Treino de corrida concluído!'
-              : leavingWarmup
-              ? (toRun ? '🏃 Aquecimento feito. Bora!' : '🚶 Aquecimento feito')
-              : (toRun ? '🏃 Hora de correr!' : '🚶 Pode caminhar'),
-      body:
-          lastPhase
-              ? 'Mandou bem. Finalize o treino no app.'
-              : leavingWarmup
-              ? 'Começaram os intervalos.'
-              : (toRun ? 'Acelera, o descanso acabou.' : 'Respira e recupera.'),
+      title: troca.title,
+      body: troca.body,
     );
+  }
+
+  /// Mostra agora o aviso de 10 segundos da corrida.
+  Future<void> showCardioWarningNow({
+    required bool toRun,
+    required bool lastPhase,
+    bool leavingWarmup = false,
+  }) => _showNow(
+    _cardioWarningId,
+    _cardioWarningText(
+      toRun: toRun,
+      lastPhase: lastPhase,
+      leavingWarmup: leavingWarmup,
+    ),
+  );
+
+  /// Mostra agora o aviso de troca de fase da corrida.
+  Future<void> showCardioChangeNow({
+    required bool toRun,
+    required bool lastPhase,
+    bool leavingWarmup = false,
+  }) => _showNow(
+    _cardioId,
+    _cardioChangeText(
+      toRun: toRun,
+      lastPhase: lastPhase,
+      leavingWarmup: leavingWarmup,
+    ),
+  );
+
+  /// Mostra o aviso imediatamente, no lugar do agendamento.
+  ///
+  /// Cancela antes o agendamento pendente de **mesmo id**: sem isso o alarme
+  /// do sistema dispararia logo depois e a pessoa receberia o aviso duas
+  /// vezes. Reaproveitar o id tambem garante que, se o alarme ganhar a
+  /// corrida por milissegundos, um substitui o outro em vez de empilhar.
+  Future<void> _showNow(int id, ({String title, String body}) texto) async {
+    await initialize();
+    if (!await ensurePermission()) return;
+    try {
+      await _plugin.cancel(id);
+      await _plugin.show(id, texto.title, texto.body, _restDetails);
+    } catch (erro) {
+      debugPrint('Não foi possível mostrar a notificação: $erro');
+    }
   }
 
   Future<void> cancelCardioAlerts() async {
